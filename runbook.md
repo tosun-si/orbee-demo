@@ -1,38 +1,34 @@
 # Runbook
 
-## Before (the day before)
+## The day before
 
-- `orbee doctor` on the organization: every check `ok`
-- `scenarios/00-setup.sh`, then all scenarios once, then the four prompts: note the answers
-- Save the answers as a fallback: `orbee failures --since 2h -p "$DEMO_PROJECT" -o json > fallback/failures.json`,
-  same for `changes` and `access` (the `fallback/` folder is yours, not committed)
-- `scenarios/99-cleanup.sh`
+- `orbee doctor`: every check `ok`.
+- `orbee failures --since 7d --service cloud_run --kind request`: pick the incident to show, one
+  with a strong lead in `orbee incident`. Write its project, service and time in `runbook.local.md`.
+- Ask the prompts once in a fresh session; note the answers and how long they take.
+- `orbee access --risky`: read everything it prints before it can reach a screen.
+- Save fallbacks: `orbee incident -p <project> --workload <service> --since 7d -o json > fallback/incident.json`,
+  and the same for `failures`, `changes` and `access` (`fallback/` is git-ignored).
 
 ## On the day
 
 | When | Do | Check |
 |---|---|---|
-| T-15 min | `00-setup.sh` | `checkout` answers 200 |
-| T-10 min | `01-bad-deploy.sh`, `02-access-drift.sh`, `03-broken-bq-job.sh` | 503s printed, binding granted, job refused |
-| T-5 min | `orbee failures -p "$DEMO_PROJECT" --since 30m` | the 503s are listed (logs take ~1 min) |
-| T-5 min | `orbee access --risky --resource "$DEMO_PROJECT"` | the editor binding is listed (Cloud Asset takes a few minutes) |
-| On stage | the prompts, in order | |
-| After | `99-cleanup.sh` | |
+| T-15 min | `orbee doctor` | every check `ok` (credentials expire) |
+| T-10 min | `orbee incident` on the chosen service | the strong lead is still there |
+| T-5 min | a new Claude Code session, `/mcp` | `orbee` connected, six tools |
+| On stage | commands.md, then prompts.md | |
 
-## Delays and limits to know
+## Delays and limits
 
-- Cloud Logging: a request is readable within a minute; a change within seconds
-- Cloud Asset Inventory: a new binding is searchable after a few minutes, run `02` early
-- Cloud Logging read quota: 200 requests per minute per user, on `ORBEE_PROJECT`; Orbee waits
-  and retries, so a repeated question can take a minute longer
-- Organization policies may block `allUsers` (domain restricted sharing) or external members:
-  the agent then finds nothing public or external, which is the right answer, but not the story
+- An organization-wide question over 7 days takes about a minute: say it while it runs.
+- Cloud Logging read quota: 200 requests per minute per user, on `ORBEE_PROJECT`. Orbee waits and
+  retries; avoid running the commands and the agent at the same time.
+- A new IAM binding shows in Cloud Asset after a few minutes.
 
 ## If it fails on stage
 
-- No network: show the fallback JSON and the recording
-- The agent is slow: ask the narrower variant ("... in project `$DEMO_PROJECT`, last 30 minutes")
-- A tool error: read it aloud, it names the missing permission or the unreadable source; that
-  is the answer contract working, not a failure of the demo
-
-Notes with real names, projects or findings go in `runbook.local.md`: it is git-ignored.
+- No network: show the fallback JSON.
+- The agent is slow: ask the narrower prompt 2 on the chosen service.
+- A tool error: read it aloud. It names the missing permission or the unreadable source: that is
+  the answer contract working.

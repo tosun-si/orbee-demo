@@ -1,43 +1,41 @@
 # Orbee demo
 
-A reproducible demo of [Orbee](https://github.com/tosun-si/orbee): an AI agent answers questions
-about a whole Google Cloud organization (what changed, what failed, who has access) through the
-Orbee MCP server, with evidence, and says what it cannot see.
+A demo guide for [Orbee](https://github.com/tosun-si/orbee): an AI agent answers questions about a
+whole Google Cloud organization (what changed, what failed, who has access, what happened to a
+service) through the Orbee MCP server, with evidence, and says what it cannot see.
 
-The scenarios stage realistic incidents in one sandbox project of your organization, so the
-story is the same every time and nothing real is shown on screen:
+The demo runs on a real organization: no staged incident, the agent works on what actually
+happened this week.
 
-| Scenario | What happens | What the agent should find |
-|---|---|---|
-| [`01-bad-deploy`](scenarios/01-bad-deploy.sh) | `checkout` is released with a bug: 60% of payments time out | 503s on `checkout`, starting seconds after an `UpdateService` change, and who made it |
-| [`02-access-drift`](scenarios/02-access-drift.sh) | `roles/editor` granted to an account outside the organization | a binding flagged `basic_role` + `external`, and who granted it, when |
-| [`03-broken-bq-job`](scenarios/03-broken-bq-job.sh) | the daily report queries a table without its required partition filter | a refused BigQuery job, with the principal and the exact error |
+| File | What it holds |
+|---|---|
+| [commands.md](commands.md) | the CLI commands to show, in order, and what to point out |
+| [prompts.md](prompts.md) | the questions asked to the agent, the tool calls a good answer uses, what to check |
+| [runbook.md](runbook.md) | the checks before going on stage, timings, fallbacks |
 
-## Run it
-
-Needs `gcloud`, `bq`, [uv](https://docs.astral.sh/uv/) and Claude Code (or any MCP client).
+## Setup
 
 ```bash
-cp .env.example .env            # your sandbox project, organization and an external account
-set -a; source .env; set +a
+uv tool install git+https://github.com/tosun-si/orbee.git
+gcloud auth application-default login
 
-scenarios/00-setup.sh           # healthy public checkout service, ~3 minutes (Cloud Build)
-scenarios/01-bad-deploy.sh
-scenarios/02-access-drift.sh
-scenarios/03-broken-bq-job.sh
+export ORBEE_PROJECT=<project Orbee bills its calls to>    # Logging and Cloud Asset APIs enabled
+export ORBEE_PARENT=organizations/<organization number>
 
-claude mcp add orbee -e ORBEE_PROJECT="$ORBEE_PROJECT" -e ORBEE_PARENT="$ORBEE_PARENT" -- uvx --from git+https://github.com/tosun-si/orbee.git orbee mcp
-claude                          # then ask the questions of prompts.md
+orbee doctor                                               # every check ok before going further
 
-scenarios/99-cleanup.sh
+claude mcp add orbee -s user -e ORBEE_PROJECT="$ORBEE_PROJECT" -e ORBEE_PARENT="$ORBEE_PARENT" -- orbee mcp
 ```
 
-The person running Orbee needs the Orbee Reader role on the organization (four read
-permissions): `orbee doctor` tells what is missing. The scenarios themselves need to deploy to
-Cloud Run, grant IAM roles and create a dataset in the sandbox project.
+The person running the demo needs the Orbee Reader role on the organization: four read
+permissions, listed by `orbee doctor` with the commands that grant them.
 
-- [prompts.md](prompts.md): the questions, and the tool calls a good answer is built from
-- [runbook.md](runbook.md): timings, checks before going on stage, fallbacks
+## What not to publish
+
+Everything in this repository uses placeholders. The real names of your projects, services and
+people, and what Orbee finds about them, go in `runbook.local.md` (git-ignored). Before showing
+`orbee access` on screen, check what it prints: public resources and external members of a real
+organization are not for a projector or a recorded talk.
 
 ## License
 
