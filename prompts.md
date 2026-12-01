@@ -6,9 +6,11 @@ on the previous answers; none names a tool, the agent picks them.
 ## 1. "Something is wrong with checkout. What happened in the last hour?"
 
 Expected:
-- `list_failures` with `service=cloud_run`: 503s on `checkout`, `kind=request`, first and last seen
-- `list_changes` with `until` = the first 503 and `since=1h`: the `UpdateService` on `checkout`, by whom
-- The link is stated as a hypothesis ("started 20 s after the release, by ..."), with both evidence links
+- `investigate_incident` on the sandbox project and `checkout`, in one call: the 503 episode, and
+  the `UpdateService` on `checkout` as a **strong** lead ("changes checkout, 20 s before the first
+  failure"), with who released it
+- The lead is stated as a hypothesis, with the evidence link of the change and of a 503
+- `access` shows `checkout` is public: a 503 seen by customers, not only by internal callers
 
 ## 2. "Is anything exposed or granted outside the company in this project?"
 
