@@ -16,7 +16,7 @@ happened this week.
 ## Setup
 
 ```bash
-uv tool install git+https://github.com/tosun-si/orbee.git
+uv tool install orbee
 gcloud auth application-default login
 
 export ORBEE_PROJECT=<project Orbee bills its calls to>    # Logging and Cloud Asset APIs enabled
