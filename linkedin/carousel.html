@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbee carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0B1F3A; --navy-2: #13294B; --navy-3: #1C365F;
+    --honey: #F6B91A; --honey-soft: #FFE7A3;
+    --ink: #E6ECF5; --muted: #9FB0C8;
+    --red: #F2555A; --orange: #F2A33A; --blue: #6FA8FF; --purple: #A779FF; --cyan: #8DEFFA;
+  }
+  @page { size: 1080px 1350px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--navy); }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; color: var(--ink); }
+  .slide {
+    width: 1080px; height: 1350px; position: relative; overflow: hidden;
+    padding: 96px 88px 120px; display: flex; flex-direction: column;
+    background: radial-gradient(1200px 700px at 85% 0%, var(--navy-3), var(--navy) 60%);
+    page-break-after: always; break-after: page;
+  }
+  .single .slide:not(:target) { display: none; }
+  .kicker { font: 600 26px/1 "JetBrains Mono", monospace; color: var(--honey); letter-spacing: .08em; text-transform: uppercase; }
+  h1 { font-size: 96px; line-height: 1.02; font-weight: 700; letter-spacing: -.02em; }
+  h2 { font-size: 68px; line-height: 1.08; font-weight: 700; letter-spacing: -.015em; margin-top: 28px; }
+  p.lead { font-size: 36px; line-height: 1.35; color: var(--muted); margin-top: 28px; }
+  .hl { color: var(--honey); }
+  .red { color: var(--red); }
+  .mono { font-family: "JetBrains Mono", monospace; }
+  .footer {
+    position: absolute; left: 88px; right: 88px; bottom: 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    font: 500 24px/1 "Space Grotesk", sans-serif; color: var(--muted);
+  }
+  .footer .brand { display: flex; align-items: center; gap: 14px; color: var(--ink); font-weight: 700; }
+  .footer .brand img { width: 52px; }
+  .swipe { color: var(--honey); font-weight: 700; }
+
+  /* 1: hook */
+  .scene { position: absolute; left: 0; right: 0; bottom: 0; height: 900px; }
+  .scene svg { position: absolute; inset: 0; }
+  .scene .bee { position: absolute; left: 80px; bottom: 560px; width: 290px; transform: rotate(-6deg); filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .bubble {
+    position: absolute; left: 380px; bottom: 700px; background: var(--ink); color: var(--navy);
+    font: 700 34px/1.2 "Space Grotesk", sans-serif; padding: 22px 28px; border-radius: 28px; max-width: 420px;
+  }
+  .bubble::after { content: ""; position: absolute; left: 40px; bottom: -22px; border: 14px solid transparent; border-top: 22px solid var(--ink); }
+
+  .hero { position: absolute; left: 0; right: 0; bottom: 130px; height: 668px; }
+  .hero img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 50%; display: block; }
+  .hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 120px; z-index: 1;
+    background: linear-gradient(var(--navy), rgba(11,31,58,0)); }
+  .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 90px; z-index: 1;
+    background: linear-gradient(rgba(11,31,58,0), var(--navy)); }
+  #s1 .bubble { left: 400px; bottom: auto; top: 470px; z-index: 2; }
+  #s1 .bubble::after { left: 46px; }
+
+  /* 2: problem */
+  .grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 12px; margin-top: 64px; }
+  .grid span { aspect-ratio: 1; border-radius: 8px; background: var(--navy-3); border: 2px solid #2A4775; }
+  .grid span.bad { background: rgba(242,85,90,.25); border-color: var(--red); }
+  .sources { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 48px; }
+  .chip { font: 600 28px/1 "JetBrains Mono", monospace; padding: 16px 22px; border-radius: 999px; border: 2px solid #2A4775; color: var(--ink); background: var(--navy-2); }
+
+  /* 3: three questions */
+  .questions { display: flex; flex-direction: column; gap: 26px; margin-top: 60px; }
+  .q { display: flex; gap: 30px; align-items: center; background: var(--navy-2); border: 2px solid #2A4775; border-radius: 28px; padding: 34px 40px; }
+  .q .n { font: 700 64px/1 "Space Grotesk"; color: var(--honey); width: 70px; }
+  .q b { font-size: 50px; display: block; }
+  .q small { font-size: 28px; color: var(--muted); display: block; margin-top: 8px; }
+
+  /* 4: agent */
+  .term { margin-top: 56px; background: #07152A; border: 2px solid #2A4775; border-radius: 24px; overflow: hidden; font: 400 27px/1.5 "JetBrains Mono", monospace; }
+  .term .bar { display: flex; gap: 12px; padding: 18px 24px; background: var(--navy-2); }
+  .term .bar i { width: 18px; height: 18px; border-radius: 50%; background: #2A4775; display: block; }
+  .term .body { padding: 30px 34px 36px; }
+  .term .you { color: var(--honey); font-weight: 600; }
+  .term .tool { color: var(--cyan); margin-top: 22px; }
+  .term .ans { margin-top: 18px; color: var(--ink); }
+  .term .dim { color: var(--muted); }
+  .tag { display: inline-block; font-weight: 600; padding: 0 10px; border-radius: 8px; }
+  .tag.strong { background: rgba(242,85,90,.2); color: var(--red); }
+  .tag.possible { background: rgba(242,163,58,.2); color: var(--orange); }
+  .tag.excluded { background: rgba(111,168,255,.2); color: var(--blue); }
+
+  /* 5: timeline */
+  .shot { margin-top: 40px; border-radius: 24px; overflow: hidden; border: 3px solid #2A4775; background: #fff; }
+  .shot img { width: 100%; display: block; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; margin-top: 30px; font-size: 30px; line-height: 1.3; }
+  .notes div { display: flex; gap: 14px; align-items: baseline; }
+  .dot { width: 22px; height: 22px; border-radius: 6px; flex: none; transform: translateY(3px); }
+
+  /* 6: leads */
+  .leads { display: flex; flex-direction: column; gap: 24px; margin-top: 56px; }
+  .lead-card { background: var(--navy-2); border: 2px solid #2A4775; border-radius: 26px; padding: 30px 36px; }
+  .lead-card .top { display: flex; align-items: center; gap: 18px; font-size: 38px; font-weight: 700; }
+  .lead-card .why { font-size: 28px; color: var(--muted); margin-top: 12px; line-height: 1.35; }
+  .pill { font: 700 26px/1 "JetBrains Mono", monospace; padding: 12px 18px; border-radius: 999px; }
+  .pill.strong { background: var(--red); color: #fff; }
+  .pill.possible { background: var(--orange); color: var(--navy); }
+  .pill.excluded { background: var(--blue); color: var(--navy); }
+  .rule { margin-top: 36px; font-size: 30px; color: var(--muted); line-height: 1.4; }
+
+  /* 7: trust */
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 60px; }
+  .card { background: var(--navy-2); border: 2px solid #2A4775; border-radius: 28px; padding: 38px 36px; }
+  .card .ico { font-size: 56px; }
+  .card b { display: block; font-size: 40px; margin-top: 18px; line-height: 1.15; }
+  .card small { display: block; font-size: 27px; color: var(--muted); margin-top: 14px; line-height: 1.4; }
+
+  /* 8: cta */
+  .cta-bee { position: absolute; right: 60px; bottom: 150px; width: 400px; transform: rotate(6deg); filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+  .cmd { margin-top: 60px; display: inline-block; font: 600 46px/1 "JetBrains Mono", monospace; background: #07152A; color: var(--honey); border: 2px solid var(--honey); border-radius: 20px; padding: 30px 38px; }
+  .where { margin-top: 48px; font-size: 34px; line-height: 1.7; }
+  .where span { color: var(--muted); }
+  .alpha { margin-top: 44px; font-size: 32px; color: var(--muted); max-width: 560px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<script>if (location.hash) document.documentElement.classList.add("single");</script>
+
+<!-- 1 -->
+<section class="slide" id="s1">
+  <div class="kicker">Incident · Google Cloud</div>
+  <h1 style="margin-top:36px"><span class="hl">9:06 a.m.</span><br>checkout is throwing <span class="red">503s</span>.</h1>
+  <div class="hero">
+    <img src="bee-pilot.png" alt="A bee in a control tower watching the Google Cloud through binoculars">
+  </div>
+  <div class="bubble">Who deployed at 9:02? 👀</div>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span class="swipe">swipe →</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide" id="s2">
+  <div class="kicker">The problem</div>
+  <h2>The answer is somewhere in <span class="hl">80 projects</span>.</h2>
+  <p class="lead">And in 3 consoles, and in the memory of whoever deployed last night.</p>
+  <div class="grid">
+    <span></span><span></span><span></span><span></span><span></span><span class="bad"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="bad"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="bad"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span class="bad"></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="sources">
+    <span class="chip">audit logs</span><span class="chip">error logs</span><span class="chip">metrics</span><span class="chip">IAM policies</span><span class="chip">Slack: "who touched it?"</span>
+  </div>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>2 / 8</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide" id="s3">
+  <div class="kicker">Meet Orbee</div>
+  <h2>A bee that watches your Google Cloud org and answers <span class="hl">3 questions</span>.</h2>
+  <div class="questions">
+    <div class="q"><span class="n">1</span><div><b>What changed?</b><small>Every deploy, IAM binding and config change, 400 days back</small></div></div>
+    <div class="q"><span class="n">2</span><div><b>What failed?</b><small>Cloud Run, BigQuery, Composer, VPC Service Controls</small></div></div>
+    <div class="q"><span class="n">3</span><div><b>Who has access?</b><small>Every IAM binding, and the risky ones: public, external</small></div></div>
+  </div>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>3 / 8</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide" id="s4">
+  <div class="kicker">Ask in plain English</div>
+  <h2>One question to your agent. <span class="hl">One call.</span></h2>
+  <div class="term">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="body">
+      <div class="you">&gt; What happened to checkout this morning?</div>
+      <div class="tool">● orbee · investigate_incident(shop-prd, checkout)</div>
+      <div class="ans">checkout failed <b>09:06 → 09:19 UTC</b>: 49 errors (HTTP 503, memory limit, payment pool exhausted).</div>
+      <div class="ans"><span class="tag strong">strong</span> checkout redeployed 4 min before the first failure.</div>
+      <div class="ans"><span class="tag possible">possible</span> payments updated 8 min before; a secret rotated 25 min before.</div>
+      <div class="ans"><span class="tag excluded">excluded</span> the 09:17 rollback: after the start, likely the fix.</div>
+      <div class="ans dim">Source: Cloud Logging + Cloud Monitoring · last 24 h · collected 10:30 UTC</div>
+    </div>
+  </div>
+  <p class="lead" style="font-size:30px">Claude Code and Google Antigravity plugins, or any MCP client.</p>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>4 / 8</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide" id="s5">
+  <div class="kicker">The incident as a page</div>
+  <h2>The timeline for your <span class="hl">post-mortem</span>.</h2>
+  <div class="shot"><img src="timeline-zoom.png" alt="Incident timeline of checkout, 08:40 to 09:35 UTC"></div>
+  <div class="notes">
+    <div><span class="dot" style="background:var(--red)"></span>the deploy, 4 min before</div>
+    <div><span class="dot" style="background:var(--purple)"></span>5xx start, per the metrics</div>
+    <div><span class="dot" style="background:var(--orange)"></span>other changes, earlier</div>
+    <div><span class="dot" style="background:var(--blue)"></span>the rollback, after</div>
+  </div>
+  <p class="lead" style="font-size:30px">One HTML file, no script, no LLM: <span class="mono hl">orbee incident -o html</span></p>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>5 / 8</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide" id="s6">
+  <div class="kicker">Leads, not guesses</div>
+  <h2>Every change, ranked by a <span class="hl">rule you can check</span>.</h2>
+  <div class="leads">
+    <div class="lead-card"><div class="top"><span class="pill strong">strong</span>UpdateService checkout</div><div class="why">The failing service itself, 15 min or less before the first failure</div></div>
+    <div class="lead-card"><div class="top"><span class="pill possible">possible</span>UpdateService payments</div><div class="why">Another service of the project just before: a dependency?</div></div>
+    <div class="lead-card"><div class="top"><span class="pill possible">possible</span>AddSecretVersion</div><div class="why">Cross-cutting: access, secret, network, database, API, perimeter</div></div>
+    <div class="lead-card"><div class="top"><span class="pill excluded">excluded</span>the rollback</div><div class="why">After the first failure: it cannot have started it</div></div>
+  </div>
+  <p class="rule">Each lead links to its audit log entry.</p>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>6 / 8</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide" id="s7">
+  <div class="kicker">Built to be trusted</div>
+  <h2>What I care about <span class="hl">most</span>.</h2>
+  <div class="trust">
+    <div class="card"><div class="ico">🔒</div><b>Read-only. Always.</b><small>Five read permissions. Nothing deployed on your platform.</small></div>
+    <div class="card"><div class="ico">🧾</div><b>Evidence first</b><small>Every answer states its source, scope and time window.</small></div>
+    <div class="card"><div class="ico">❔</div><b>Unknown ≠ healthy</b><small>A project it can't read is reported unknown, never fine.</small></div>
+    <div class="card"><div class="ico">🧠</div><b>Hypotheses, not causes</b><small>Your AI agent doesn't get to invent a root cause.</small></div>
+  </div>
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee</span><span>7 / 8</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide" id="s8">
+  <div class="kicker">Try it</div>
+  <h2>Let the bee<br>watch your <span class="hl">cloud</span>.</h2>
+  <div><span class="cmd">uvx orbee --help</span></div>
+  <div class="where">
+    <span>GitHub</span> tosun-si/orbee<br>
+    <span>Docs</span> tosun-si.github.io/orbee
+  </div>
+  <p class="alpha">Open source, alpha. Feedback very welcome, especially if your org is messier than mine.</p>
+  <img class="cta-bee" src="bee-yellow.png" alt="">
+  <div class="footer"><span class="brand"><img src="orbee-logo.svg" alt="Orbee logo">Orbee · by Mazlum Tosun</span><span>8 / 8</span></div>
+</section>
+</body>
+</html>

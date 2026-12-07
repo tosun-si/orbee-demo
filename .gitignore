@@ -3,3 +3,8 @@ runbook.local.md
 .env
 .envrc
 fallback/
+owners.toml
+# Incident pages (orbee incident -o html) hold real names: never published.
+*.html
+# The LinkedIn pages use fictional data (shop-prd, example.com): published.
+!linkedin/*.html
